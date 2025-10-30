@@ -1,0 +1,2 @@
+# DM_SDK_Python
+对DM的API进行相应的Python封装以供二次程序开发
