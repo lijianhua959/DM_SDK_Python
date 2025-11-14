@@ -9,7 +9,15 @@ class LWReturnCode(Enum):
     LW_RETURN_ARG_OUT_OF_RANGE      = 0x05 # 参数设置超范围。
     LW_RETURN_FILE_LENGTH_ERROR     = 0x06 # 文件大小与实际传输大小不一致。
     LW_RETURN_FILE_MD5_ERROR        = 0x07 # 文件MD5校验失败。
-
+    LW_RETURN_ACTION_INVALID        = 0x08 # 动作无效，已标定，请先取消标定再重新标定。
+    LW_RETURN_REGION_INVALID        = 0x0b # 安防标定区域无效，其区域内有效点云数低于阈值，请重新选择更合适的区域。
+    LW_RETURN_AJSON_FORMAT_ERROR    = 0x0c # 安防Json配置文件格式错误。
+    LW_RETURN_AJSON_KEY_ERROR       = 0x0d # 安防Json配置文件键值类型/个数不符合。
+    LW_RETURN_AJSON_VALUE_ERROR     = 0x0e # 安防Json配置文件键值超范围。
+    LW_RETURN_AJSON_LOSS_ERROR      = 0x0f # 安防Json配置文件键值缺失。
+    LW_RETURN_AJSON_PORJ_ERROR      = 0x10 # 安防Json配置文件项目名错误。
+    LW_RETURN_AJSON_VERSION_ERROR   = 0x11 # 安防Json配置文件版本号与固件支持版本不匹配。
+    LW_RETURN_AJSON_KEY_NAME_ERROR  = 0x12 # 安防Json配置文件键名错误。
     LW_RETURN_TIMEOUT               = 0x20 # 执行超时。
     LW_RETURN_NETWORK_ERROR         = 0x21 # 网络错误, 欲知详情请调用 "LWGetReturnCodeDescriptor" 函数。
     LW_RETURN_UNINITIALIZED         = 0x22 # SDK还未进行资源初始化(须调用 "LWInitializeResources" 函数来初始化资源)。
@@ -25,10 +33,12 @@ class LWReturnCode(Enum):
     LW_RETURN_DATA_TYPE_MISMATCH    = 0x2c # 无法获取该类型数据, 请设置正确的数据接受类型。
     LW_RETURN_DATA_NOT_UPDATED      = 0x2d # 数据接受缓存区未更新数据, 在获取数据之前请先成功调用 "LWGetFrameReady" 函数。
     LW_RETURN_FILE_NOT_EXIST        = 0x2e # 文件不存在。
-
+    LW_RETURN_DATA_SIZE_ERROR       = 0x2f # 传入的数据大小不匹配。
+    LW_RETURN_FIRMWARE_UPDATE_FAIL  = 0x30 # 设备固件更新失败。
+    LW_RETURN_INDEX_NOT_EXIST       = 0x31 # 不存在该索引值，请传入正确的索引值。
     LW_RETURN_CUSTOM_ERROR          = 0xfa # 自定义错误, 欲知详情请调用 "LWGetReturnCodeDescriptor" 函数。
-
     LW_RETURN_UNDEFINED_ERROR       = 0xff # 未定义错误。
+
 
 
 class LWPalletErrorCode(Enum):
@@ -45,16 +55,16 @@ class LWPalletErrorCode(Enum):
 
 
 class LWFrameType(Enum):
-    LW_TYPE_UNDEFINED       = 0B00000000 # 类型未定义。
-
-    LW_DEPTH_FRAME          = 0B00000001 # 深度数据类型, 单位: 毫米。
-    LW_AMPLITUDE_FRAME      = 0B00000010 # 幅度数据类型。
-    LW_IR_FRAME             = 0B00000100 # IR数据类型。
-    LW_POINTCLOUD_FRAME     = 0B00001000 # 点云数据类型, z-轴数据对应深度值。
-    LW_RGB_FRAME            = 0B00010000 # RGB数据类型。
-    LW_RGB_TO_DEPTH_FRAME   = 0B00100000 # RGB数据映射到深度后的RGB数据类型, 其分辨率对齐到深度数据(与深度数据的分辨率一致)。
-    LW_DEPTH_TO_RGB_FRAME   = 0B01000000 # 深度数据映射到RGB后的深度数据类型, 其分辨率对齐到RGB数据(与RGB数据的分辨率一致)。
-    LW_D2R_POINTCLOUD_FRAME = 0B10000000 # 深度数据映射到RGB后的点云数据类型, z-轴数据对应深度值, 其点数对齐到RGB像素数(与RGB数据的像素数一致)。
+    LW_TYPE_UNDEFINED       = 0B000000000 # 类型未定义。
+    LW_DEPTH_FRAME          = 0B000000001 # 深度数据类型，单位：毫米。
+    LW_AMPLITUDE_FRAME      = 0B000000010 # 幅度数据类型。
+    LW_IR_FRAME             = 0B000000100 # IR数据类型。
+    LW_POINTCLOUD_FRAME     = 0B000001000 # 点云数据类型，z-轴数据对应深度值。
+    LW_RGB_FRAME            = 0B000010000 # RGB数据类型。
+    LW_RGB_TO_DEPTH_FRAME   = 0B000100000 # RGB数据映射到深度后的RGB数据类型，其分辨率对齐到深度数据（与深度数据的分辨率一致）。
+    LW_DEPTH_TO_RGB_FRAME   = 0B001000000 # 深度数据映射到RGB后的深度数据类型，其分辨率对齐到RGB数据（与RGB数据的分辨率一致）。
+    LW_IR_TO_RGB_FRAME      = 0B100000000 # IR数据映射到RGB后的IR数据类型，其分辨率对齐到RGB数据（与RGB数据的分辨率一致）。
+    LW_D2R_POINTCLOUD_FRAME = 0B010000000 # 深度数据映射到RGB后的点云数据类型，z-轴数据对应深度值，其点数对齐到RGB像素数（与RGB数据的像素数一致）。
 
 
 class LWPixelFormat(Enum):
@@ -71,6 +81,8 @@ class LWDataRecvType(Enum):
     LW_DEPTH_IR_RTY             = 0x07 # 设备只发送 "深度+IR" 数据。由于点云数据是根据深度数据进行转换的, 因此亦可获取点云数据。
     LW_POINTCLOUD_IR_RTY        = 0x08 # 设备只发送 "点云+IR" 数据。
     LW_DEPTH_RGB_RTY            = 0x09 # 设备只发送 "深度+RGB" 数据。由于点云数据是根据深度数据进行转换的, 因此亦可获取点云数据。
+    LW_DEPTH_IR_RGB_RTY         = 0x0C # 设备只发送“深度+IR+RGB”数据。由于点云数据是根据深度数据进行转换的，因此亦可获取点云数据。
+    LW_POINTCLOUD_DEPTH_IR_RTY  = 0x0B # 设备只发送“点云+深度+IR”数据。特定版本---中日龙安防项目。
 
 
 class LWSensorType(Enum):
@@ -97,6 +109,7 @@ class LWTriggerMode(Enum):
     LW_TRIGGER_SOFT         = 0x01 # 软触发模式。当开启数据流时, 每调用一次 "LWSoftTrigger" 函数设备便会发送一帧数据。建议将帧率设置为最大帧率, 至少不得低于触发的频率。
     LW_TRIGGER_HARD         = 0x02 # 硬触发模式。当开启数据流时, 设备每检测到一次外部信号(电平信号)便会发送一帧数据。建议将帧率设置为最大帧率, 至少不得低于触发的频率。
     LW_TRIGGER_HARD_FILTER  = 0x03 # 带滤波参数的硬触发模式(信号的持续时间和间隔)。根据设定的信号滤波参数, 设备每检测到一次外部信号(电平信号)便会发送一帧数据。建议将帧率设置为最大帧率, 至少不得低于触发的频率。
+
 
 
 class LWDeviceInfo(Structure):
@@ -241,7 +254,15 @@ class LWFileType(Enum):
     LW_OFFSET_COMP      = 0x04 # 平整度校准文件。
     LW_PALLET_ARG       = 0x05 # 托盘参数文件。
 
-    LW_OTHER            = 0xf0 # 其它自定义文件。
+    LW_SECURITY_ARG         = 0x06 # 安全防护区域参数文件。
+    LW_SECURITY_PR_ARG      = 0x07 # 安全防护透视区域参数文件。
+    LW_SECURITY_PR_MAT_ARG  = 0x08 # 安全防护透视矩阵参数文件。
+    LW_SECURITY_CALIB       = 0x09 # 安全防护标定文件。
+
+    LW_SECURITY_LOG         = 0xA1 # 安全防护日志文件。
+
+    LW_OTHER                = 0xf0 # 其它自定义文件。
+
 
 
 class LWBinningMode(Enum):

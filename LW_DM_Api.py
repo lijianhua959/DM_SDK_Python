@@ -1308,6 +1308,58 @@ class LWDM3DCamera:
             int: 返回码, 详见: "LWReturnCode" 枚举类型。
         """
         return self.dm_sdk.LWSaveRgbAsImageFile(c_char_p(filename.encode('utf-8')), byref(frame))
+    
+    def LWUpdateFirmware(self, handle:int, filename:str) -> int:
+        """
+        更新设备固件。
+        注: 在更新成功后，会经过短暂的延时，然后设备将会重新启动；如果重启失败，设备须掉电重启，否则无法进行其它任何操作。
+
+        Args:
+            handle (int): 设备描述符。
+            filename (str): 固件文件名(含路径)。
+        Returns:
+            int: 返回码, 详见: "LWReturnCode" 枚举类型。
+        """        
+        return self.dm_sdk.LWUpdateFirmware(c_uint64(handle), c_char_p(filename.encode('utf-8')))
+    
+    def LWUpdateFirmware1(self, deviceIP:str, filename:str) -> int:
+        """
+        更新设备固件(不需要打开设备)。
+        注: 在更新成功后，会经过短暂的延时，然后设备将会重新启动；如果重启失败，设备须掉电重启，否则无法进行其它任何操作。
+
+        Args:
+            deviceIP (str): 设备IP。
+            filename (str): 固件文件名(含路径)。
+        Returns:
+            int: 返回码, 详见: "LWReturnCode" 枚举类型。
+        """        
+        return self.dm_sdk.LWUpdateFirmware1(c_char_p(deviceIP.encode('utf-8')), c_char_p(filename.encode('utf-8')))
+    
+    def LWSetOutputDO(self, handle:int, channel:int, value:int) -> int:
+        """
+        设置数字输出(DO)的电平状态。
+
+        Args:
+            handle (int): 设备描述符。
+            channel (int): 通道号, 从1开始, 1表示DO1、2则表示DO2, 以此类推。
+            value (int): 电平状态, 1表示高电平, 0表示低电平。
+        Returns:
+            int: 返回码, 详见: "LWReturnCode" 枚举类型。
+        """        
+        return self.dm_sdk.LWSetOutputDO(c_uint64(handle), c_int32(channel), c_int32(value))
+    
+    def LWGetInputDI(self, handle:int, channel:int) -> Tuple[int, int]:
+        """
+        获取数字输入(DI)的电平状态。
+
+        Args:
+            handle (int): 设备描述符。
+            channel (int): 通道号, 从1开始, 1表示DI1、2则表示DI2, 以此类推。
+        Returns:
+            Tuple[int,int]: 返回码和电平状态, 1表示高电平, 0表示低电平。
+        """        
+        val = c_int32()
+        return self.dm_sdk.LWGetInputDI(c_uint64(handle), c_int32(channel), byref(val)), val.value
 
     def LWRegisterNetworkMonitoringCallback(self, callback:Callable[[int, str, object], None], userdata:c_void_p=c_void_p()) -> int:
         """
@@ -1343,6 +1395,9 @@ class LWDM3DCamera:
         gUserDataList.insert(1, userdata)
         return self.dm_sdk.LWRegisterFrameReadyCallback(gCallbackFuncList[1], gUserDataList[1])
     
+
+#************************************ 附加模块 --- 托盘识别 ************************************
+
     def LWHasPalletIdentifyModule(self, handle:int) -> Tuple[int, bool]:
         """
         用于判定当前设备是否支持托盘识别功能。
@@ -1678,4 +1733,4 @@ class LWDM3DCamera:
         :param enable: 使能开关。
         :return: 返回码。
         """
-        # return self.dm_sdk.LWSetDataAlignEnable(c_uint64(handle), c_bool(enable))
+        return self.dm_sdk.LWSetDataAlignEnable(c_uint64(handle), c_bool(enable))
