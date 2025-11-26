@@ -1348,18 +1348,18 @@ class LWDM3DCamera:
         """        
         return self.dm_sdk.LWSetOutputDO(c_uint64(handle), c_int32(channel), c_int32(value))
     
-    def LWGetInputDI(self, handle:int, channel:int) -> Tuple[int, int]:
+    def LWGetOutputDO(self, handle:int, channel:int) -> Tuple[int, int]:
         """
-        获取数字输入(DI)的电平状态。
+        获取数字输出(DO)的电平状态。
 
         Args:
             handle (int): 设备描述符。
-            channel (int): 通道号, 从1开始, 1表示DI1、2则表示DI2, 以此类推。
+            channel (int): 通道号, 从1开始, 1表示DO1、2则表示DO2, 以此类推。
         Returns:
             Tuple[int,int]: 返回码和电平状态, 1表示高电平, 0表示低电平。
         """        
         val = c_int32()
-        return self.dm_sdk.LWGetInputDI(c_uint64(handle), c_int32(channel), byref(val)), val.value
+        return self.dm_sdk.LWGetOutputDO(c_uint64(handle), c_int32(channel), byref(val)), val.value
 
     def LWRegisterNetworkMonitoringCallback(self, callback:Callable[[int, str, object], None], userdata:c_void_p=c_void_p()) -> int:
         """

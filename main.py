@@ -172,6 +172,15 @@ if __name__ == '__main__':
     if ret != 0:
         print("LWSetFrameRate: ", camera.LWGetReturnCodeDescriptor(ret))
 
+    ret = camera.LWSetOutputDO(handle, 1, 0)
+    if ret != 0:
+        print("LWSetOutputDO: ", camera.LWGetReturnCodeDescriptor(ret))
+
+    ret, val = camera.LWGetOutputDO(handle, 1)
+    if ret != 0:
+        print("LWGetOutputDO: ", camera.LWGetReturnCodeDescriptor(ret)) 
+    print("输出DO状态", val)
+
     # 获取当前时间
     now = datetime.now()
     # 格式化为字符串，精确到毫秒
